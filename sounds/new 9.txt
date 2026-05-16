@@ -1,0 +1,167 @@
+Project Name: Decision Engine
+
+Purpose:
+This is an immersive interactive presentation/demo for a workplace audience about:
+
+AI replacing parts of human work
+vibe coding
+burnout culture
+brain rot
+notification conditioning
+loss of deep thinking
+why boredom and silence matter
+
+The presentation should NOT feel like PowerPoint slides.
+
+Instead, it should feel like:
+
+an interactive cinematic experience
+a futuristic psychological simulation
+a Detroit: Become Human style onboarding system
+a behavioral analysis engine
+
+Inspirations:
+
+Detroit: Become Human
+Cyberpunk 2077
+Black Mirror
+Ex Machina
+Her
+The Truman Show
+Brave New World
+
+Tech Stack:
+
+HTML
+CSS
+Vanilla JavaScript
+GSAP
+Cytoscape.js
+
+Everything should run locally in browser.
+
+Presentation Style:
+
+cinematic
+emotional
+immersive
+psychologically realistic
+futuristic but believable
+calm corporate dystopia
+interactive storytelling
+
+The audience should interact with the system live.
+
+Core Mechanic:
+Audience members answer ordinary workplace and home-life questions.
+
+The questions should feel:
+
+realistic
+subtle
+emotionally relatable
+psychologically revealing
+
+Examples:
+
+“Your manager sends ‘Quick call?’ at 9:47 PM.”
+“AI generated working code instantly.”
+“You unlock your phone even though nothing important is waiting.”
+“You receive notifications during focused work.”
+“You are alone for 15 minutes with no stimulation.”
+
+The system secretly tracks hidden behavioral variables like:
+
+burnout risk
+AI dependency
+attention fragmentation
+compliance
+autonomy
+critical thinking
+validation seeking
+emotional exhaustion
+fear of falling behind
+
+The audience should NEVER directly see these values.
+
+The psychological twist:
+The system slowly reveals how ordinary habits shape identity and behavior.
+
+Important:
+The horror should NOT be obvious dystopian robots.
+
+The horror should be:
+humans gradually adapting themselves around systems, convenience, productivity culture, and AI dependency without noticing.
+
+Roles:
+
+Developer
+Tester
+Manager
+Product
+HR
+
+Depending on role selection, future questions dynamically change.
+
+Visual Design:
+
+Detroit Become Human inspired
+holographic UI
+cinematic environments
+emotional lighting
+futuristic corporate atmosphere
+cyberpunk realism
+calm but psychologically unsettling
+
+Every scene should include:
+
+cinematic backgrounds
+ambient sound
+GSAP transitions
+Cytoscape behavioral visualizations
+immersive pacing
+realistic emotional tension
+
+The system should feel like:
+
+an AI onboarding platform
+a behavioral analysis engine
+a futuristic employee evaluation system
+
+Presentation Flow:
+Scene 1:
+
+gender selection
+role selection
+onboarding atmosphere
+
+Future scenes:
+
+home behavior
+workplace pressure
+AI dependency
+vibe coding
+burnout normalization
+attention collapse
+boredom/silence
+psychological reveal
+
+Endings should dynamically change based on accumulated behavior patterns.
+
+Desired audience reaction:
+“This feels disturbingly realistic.”
+“I’ve actually done these things.”
+“The system understood me from ordinary habits.”
+
+Need help with:
+
+scene-by-scene implementation
+immersive coding
+UI/UX
+animations
+psychological question design
+branching logic
+cinematic storytelling
+sound design
+adaptive consequences
+presentation pacing

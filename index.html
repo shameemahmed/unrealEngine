@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Decision Engine — Identity Calibration</title>
+
+  <!-- FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="./lib/gsap.min.js"></script>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      width:100vw;
+      height:100vh;
+      overflow:hidden;
+      background:black;
+      font-family:'Inter', sans-serif;
+      color:white;
+      cursor:default;
+    }
+
+    /* =====================================================
+       BACKGROUND
+    ===================================================== */
+
+    .background{
+      position:absolute;
+      inset:0;
+      background-image:url("./assets/images/backgrounds/identity-calibration.png");
+      background-size:cover;
+      background-position:center;
+      transform:scale(1.08);
+      filter:brightness(0.45);
+    }
+
+    .dark-overlay{
+      position:absolute;
+      inset:0;
+      background:
+      linear-gradient(to bottom,
+      rgba(0,0,0,0.25),
+      rgba(0,0,0,0.75));
+    }
+
+    .scanlines{
+      position:absolute;
+      inset:0;
+      background-image:
+      linear-gradient(
+      rgba(255,255,255,0.03) 1px,
+      transparent 1px
+      );
+      background-size:100% 4px;
+      opacity:0.08;
+      pointer-events:none;
+    }
+
+    /* =====================================================
+       HUD
+    ===================================================== */
+
+    .hud{
+      position:absolute;
+      top:40px;
+      left:50px;
+      z-index:20;
+    }
+
+    .hud-title{
+      color:#52e6ff;
+      font-size:14px;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      margin-bottom:10px;
+    }
+
+    .hud-sub{
+      font-size:11px;
+      opacity:0.5;
+      letter-spacing:2px;
+    }
+
+    /* =====================================================
+       MAIN
+    ===================================================== */
+
+    .scene{
+      position:relative;
+      z-index:10;
+      width:100%;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px;
+    }
+
+    /* =====================================================
+       CHARACTER AREA
+    ===================================================== */
+
+    .character-selection{
+      width:100%;
+      max-width:1400px;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:40px;
+    }
+
+    .character-card{
+      position:relative;
+      flex:1;
+      height:82vh;
+      border-radius:28px;
+      overflow:hidden;
+      cursor:pointer;
+
+      border:1px solid rgba(255,255,255,0.08);
+
+      transition:0.6s ease;
+
+      background:rgba(255,255,255,0.03);
+    }
+
+    .character-card:hover{
+      flex:1.08;
+      transform:scale(1.01);
+
+      border-color:rgba(82,230,255,0.45);
+
+      box-shadow:
+      0 0 60px rgba(0,255,255,0.15);
+    }
+
+    .character-image{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:1s ease;
+    }
+
+    .character-card:hover .character-image{
+      transform:scale(1.04);
+    }
+
+    /* =====================================================
+       OVERLAYS
+    ===================================================== */
+
+    .character-overlay{
+      position:absolute;
+      inset:0;
+
+      background:
+      linear-gradient(to top,
+      rgba(0,0,0,0.95) 5%,
+      rgba(0,0,0,0.2) 45%,
+      rgba(0,0,0,0.55) 100%);
+    }
+
+    .character-overlay::before{
+      content:"";
+      position:absolute;
+      inset:0;
+
+      background:
+      linear-gradient(
+      135deg,
+      rgba(0,255,255,0.08),
+      transparent 40%
+      );
+
+      opacity:0;
+      transition:0.5s ease;
+    }
+
+    .character-card:hover .character-overlay::before{
+      opacity:1;
+    }
+		
+		
+    /* =====================================================
+       CONTENT
+    ===================================================== */
+
+    .character-content{
+      position:absolute;
+      bottom:50px;
+      left:50px;
+      z-index:5;
+    }
+
+    .sync-label{
+      font-size:11px;
+      color:#52e6ff;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      margin-bottom:14px;
+      opacity:0.7;
+    }
+
+    .character-name{
+      font-family:'Orbitron', sans-serif;
+      font-size:54px;
+      margin-bottom:16px;
+    }
+
+    .character-desc{
+      width:80%;
+      line-height:1.8;
+      color:rgba(255,255,255,0.62);
+      font-size:15px;
+    }
+
+    /* =====================================================
+       STATUS
+    ===================================================== */
+
+    .status{
+      position:absolute;
+      bottom:35px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:30;
+
+      color:#52e6ff;
+      font-size:13px;
+      letter-spacing:4px;
+      text-transform:uppercase;
+
+      opacity:0.75;
+    }
+
+    /* =====================================================
+       TARGET CORNERS
+    ===================================================== */
+
+    .corner{
+      position:absolute;
+      width:40px;
+      height:40px;
+      border-color:#52e6ff;
+      opacity:0.4;
+      transition:0.5s ease;
+    }
+
+    .character-card:hover .corner{
+      opacity:1;
+    }
+
+    .corner-tl{
+      top:18px;
+      left:18px;
+      border-top:2px solid;
+      border-left:2px solid;
+    }
+
+    .corner-tr{
+      top:18px;
+      right:18px;
+      border-top:2px solid;
+      border-right:2px solid;
+    }
+
+    .corner-bl{
+      bottom:18px;
+      left:18px;
+      border-bottom:2px solid;
+      border-left:2px solid;
+    }
+
+    .corner-br{
+      bottom:18px;
+      right:18px;
+      border-bottom:2px solid;
+      border-right:2px solid;
+    }
+
+    /* =====================================================
+       TRANSITION
+    ===================================================== */
+
+    .transition{
+      position:absolute;
+      inset:0;
+      background:black;
+      z-index:999;
+      opacity:0;
+      pointer-events:none;
+    }
+
+    /* =====================================================
+       SCAN PULSE
+    ===================================================== */
+
+    .scan-pulse{
+      position:absolute;
+      inset:0;
+      background:
+      linear-gradient(
+      to bottom,
+      transparent,
+      rgba(82,230,255,0.08),
+      transparent
+      );
+
+      transform:translateY(-100%);
+      animation:scanPulse 5s infinite linear;
+      pointer-events:none;
+    }
+
+    @keyframes scanPulse{
+
+      0%{
+        transform:translateY(-100%);
+      }
+
+      100%{
+        transform:translateY(100%);
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- BACKGROUND -->
+
+  <div class="background"></div>
+  <div class="dark-overlay"></div>
+  <div class="scanlines"></div>
+
+  <!-- HUD -->
+
+  <div class="hud">
+
+    <div class="hud-title">
+      ARASAKA | IDENTITY CALIBRATION
+    </div>
+
+    <div class="hud-sub">
+      PROTOCOL 6520-A44
+    </div>
+
+  </div>
+
+  <!-- SCENE -->
+
+  <div class="scene">
+
+    <div class="character-selection">
+
+      <!-- MALE -->
+
+      <div class="character-card" data-gender="Male">
+
+        <img
+          class="character-image"
+          src="./assets/images/characters/male.jpg"
+        />
+
+        <div class="character-overlay"></div>
+
+        <div class="scan-pulse"></div>
+
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <div class="character-content">
+
+          <div class="sync-label">
+            Identity Candidate 01
+          </div>
+
+          <div class="character-name">
+            MALE
+          </div>
+
+          <div class="character-desc">
+            Behavioral synchronization initialized.
+            Cognitive profile and emotional adaptation patterns
+            will be calibrated during onboarding.
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FEMALE -->
+
+      <div class="character-card" data-gender="Female">
+
+        <img
+          class="character-image"
+          src="./assets/images/characters/female.jpg"
+        />
+
+        <div class="character-overlay"></div>
+
+        <div class="scan-pulse"></div>
+
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <div class="character-content">
+
+          <div class="sync-label">
+            Identity Candidate 02
+          </div>
+
+          <div class="character-name">
+            FEMALE
+          </div>
+
+          <div class="character-desc">
+            Behavioral synchronization initialized.
+            Cognitive profile and emotional adaptation patterns
+            will be calibrated during onboarding.
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- STATUS -->
+
+  <div class="status" id="statusText">
+    Awaiting identity synchronization...
+  </div>
+
+  <!-- TRANSITION -->
+
+  <div class="transition" id="transition"></div>
+
+  <!-- AUDIO -->
+
+  <audio autoplay loop id="ambientAudio">
+    <source src="./assets/audio/ambient/identity_hum.mp3" type="audio/mp3">
+  </audio>
+
+  <audio id="hoverAudio">
+    <source src="./assets/audio/ui/hover.wav" type="audio/wav">
+  </audio>
+
+  <audio id="selectAudio">
+    <source src="./assets/audio/ui/select.wav" type="audio/wav">
+  </audio>
+
+  <audio id="transitionAudio">
+    <source src="./assets/audio/transitions/whoosh.wav" type="audio/wav">
+  </audio>
+
+  <script>
+
+    const state = {
+      gender:null
+    };
+
+    // ====================================================
+    // INITIAL CINEMATIC ANIMATION
+    // ====================================================
+
+    gsap.from(".character-card",{
+      opacity:0,
+      y:80,
+      duration:1.6,
+      stagger:0.25,
+      ease:"power3.out"
+    });
+
+    gsap.from(".hud",{
+      opacity:0,
+      y:-20,
+      duration:1.2
+    });
+
+    gsap.from(".status",{
+      opacity:0,
+      duration:2,
+      delay:1
+    });
+
+    gsap.from(".background",{
+      scale:1.18,
+      duration:8,
+      ease:"power2.out"
+    });
+
+    // ====================================================
+    // PARALLAX
+    // ====================================================
+
+    document.addEventListener("mousemove",(e)=>{
+
+      const x = (window.innerWidth / 2 - e.clientX) / 50;
+      const y = (window.innerHeight / 2 - e.clientY) / 50;
+
+      gsap.to(".background",{
+        x,
+        y,
+        duration:2,
+        ease:"power3.out"
+      });
+
+    });
+
+    // ====================================================
+    // HOVER SOUND
+    // ====================================================
+
+    const hoverAudio =
+    document.getElementById("hoverAudio");
+
+    document.querySelectorAll(".character-card")
+    .forEach(card=>{
+
+      card.addEventListener("mouseenter",()=>{
+
+        hoverAudio.currentTime = 0;
+        hoverAudio.volume = 0.15;
+        hoverAudio.play();
+
+      });
+
+    });
+
+    // ====================================================
+    // SELECTION
+    // ====================================================
+
+    document.querySelectorAll(".character-card")
+    .forEach(card=>{
+
+      card.addEventListener("click",()=>{
+
+        const gender =
+        card.dataset.gender;
+
+        state.gender = gender;
+
+        const selectAudio =
+        document.getElementById("selectAudio");
+
+        selectAudio.volume = 0.35;
+        selectAudio.play();
+
+        document.getElementById("statusText")
+        .innerText =
+        "Behavioral profile synchronization in progress...";
+
+        // shrink unselected card
+
+      // fade away unselected card
+
+document.querySelectorAll(".character-card")
+.forEach(c=>{
+
+    if(c!==card){
+
+        gsap.to(c,{
+            opacity:0,
+            scale:0.92,
+            filter:"blur(8px)",
+            duration:1.4,
+            ease:"power2.out"
+        });
+
+    }
+
+});
+
+
+// selected card becomes hero
+
+gsap.to(card,{
+
+    flex:1.6,
+    scale:1.03,
+    zIndex:50,
+
+    duration:2.5,
+
+    ease:"power3.inOut"
+
+});
+
+// slow image push-in
+
+gsap.to(
+card.querySelector(".character-image"),
+
+{
+    scale:1.2,
+
+    duration:4,
+
+    ease:"power2.out"
+});
+
+
+// UI fade
+
+gsap.to(".hud,.status",{
+
+    opacity:0,
+
+    duration:1.2
+
+});
+
+
+// status update
+
+document.getElementById(
+"statusText"
+).innerText=
+
+"Identity synchronization in progress...";
+
+
+// scan effect
+
+gsap.fromTo(
+card.querySelector(".scan-pulse"),
+{
+    opacity:.2,
+    y:"-100%"
+},
+
+{
+    y:"100%",
+    opacity:1,
+
+    duration:1.4,
+
+    repeat:2
+});
+
+
+// delayed transition
+const transitionAudio =
+document.getElementById("transitionAudio");
+
+setTimeout(()=>{
+
+    transitionAudio	.volume=.4;
+
+    transitionAudio.play();
+
+    gsap.to("#transition",{
+
+        opacity:1,
+
+        duration:2.5,
+
+        ease:"power4.inOut"
+    });
+
+},2800);
+
+        // next scene
+
+        setTimeout(()=>{
+
+          console.log("SELECTED:", state);
+
+          // move to role selection
+          // window.location.href = "role-selection.html";
+
+          alert(
+            `Identity synchronized.\n\nSelected Profile: ${gender}\n\nProceeding to occupational classification...`
+          );
+
+        },4200);
+
+      });
+
+    });
+
+  </script>
+
+</body>
+</html>
